@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -38,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -48,7 +54,6 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.projetonavegacao.ui.theme.ProjetoNavegacaoTheme
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -167,21 +172,7 @@ fun GalleryScreen(userName: String){
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(images) {item ->
-                    Card (
-                        modifier = Modifier.fillMaxSize()
-                    ){
-                        Column {
-                            Image(
-                                painter = painterResource(id = item.imageRes),
-                                contentDescription = item.title,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(140.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            Text(item.title, modifier = Modifier.padding(12.dp))
-                        }
-                    }
+                    GalleryCardItemWithLike(item)
                 }
             }
         }
@@ -209,6 +200,59 @@ fun GalleryScreen(userName: String){
                     modifier = Modifier.padding(32.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun GalleryCardItemOriginal(item: GalleryItem) {
+    Card (
+        modifier = Modifier.fillMaxSize()
+    ){
+        Column {
+            Image(
+                painter = painterResource(id = item.imageRes),
+                contentDescription = item.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
+                contentScale = ContentScale.Crop
+            )
+            Text(item.title, modifier = Modifier.padding(12.dp))
+        }
+    }
+}
+@Composable
+fun GalleryCardItemWithLike(item: GalleryItem) {
+    var isLiked by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column {
+            Box(
+                modifier = Modifier.clickable {
+                    isLiked = !isLiked
+                }
+            ) {
+                Image(
+                    painter = painterResource(id = item.imageRes),
+                    contentDescription = item.title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(140.dp),
+                    contentScale = ContentScale.Crop
+                )
+                Icon(
+                    imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = if (isLiked) "Descurtir" else "Curtir",
+                    tint = if (isLiked) Color.Red else Color.White,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                )
+            }
+            Text(item.title, modifier = Modifier.padding(12.dp))
         }
     }
 }
